@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Security Lab | OAuth2 Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font: 15px system-ui, sans-serif;
+            color: #e8eefb;
+            background: radial-gradient(
+                    ellipse at 75% 0,
+                    #183458,
+                    transparent 50%
+            ), #080f1d;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+            padding: 36px 22px 60px;
+        }
+
+        header, .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-size: 18px;
+            font-weight: 750;
+            color: #8bbaff;
+        }
+
+        h1 {
+            font-size: clamp(32px, 6vw, 52px);
+            letter-spacing: -2px;
+            margin: 36px 0 8px;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin: 0 0 15px;
+        }
+
+        p, label {
+            color: #a7b7d0;
+            line-height: 1.6;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin: 28px 0;
+        }
+
+        .card {
+            background: #111d30;
+            border: 1px solid #2b3d56;
+            border-radius: 18px;
+            padding: 24px;
+        }
+
+        .badge {
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #26364e;
+            color: #bed0ed;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .badge.ready {
+            background: #103c36;
+            color: #6ee7b7;
+        }
+
+        .badge.expired {
+            background: #452636;
+            color: #fda4af;
+        }
+
+        .metric {
+            font-size: 29px;
+            font-weight: 750;
+            margin: 12px 0;
+            color: #8bbaff;
+        }
+
+        button, a.button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            border: 0;
+            border-radius: 10px;
+            padding: 12px 17px;
+            color: #07132a;
+            background: #8bbaff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        button:hover, a.button:hover {
+            background: #b6d4ff;
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .secondary {
+            background: #223651;
+            color: #e8eefb;
+        }
+
+        a.button.google {
+            background: #f2f5fc;
+            color: #152136;
+        }
+
+        .g {
+            font-size: 20px;
+            font-weight: 800;
+            color: #4285f4;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            color: #e8eefb;
+            background: #090f1d;
+            border: 1px solid #364b68;
+            border-radius: 10px;
+            font: inherit;
+            margin: 8px 0 14px;
+        }
+
+        :focus-visible {
+            outline: 3px solid #8bbaff;
+            outline-offset: 4px;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #080f1d;
+            border: 1px solid #26364e;
+            border-radius: 12px;
+            padding: 18px;
+            min-height: 150px;
+            max-height: 450px;
+            overflow: auto;
+            color: #a5e8cc;
+            font: 14px/1.6 ui-monospace, monospace;
+        }
+
+        footer {
+            color: #91a3c0;
+            margin-top: 24px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 650px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main>
+
+    <header>
+        <span class="brand">Security Lab</span>
+
+        <a class="button google"
+           href="/oauth2/authorization/google">
+            <span class="g" aria-hidden="true">G</span>
+            Sign in with Google
+        </a>
+    </header>
+
+    <h1>Authentication dashboard</h1>
+
+    <p>
+        Manage your OAuth2 session and test
+        protected Spring Security APIs.
+    </p>
+
+    <div class="grid">
+
+        <section class="card">
+
+            <div class="row">
+                <h2>Access token</h2>
+                <span class="badge" id="status">
+                    No token
+                </span>
+            </div>
+
+            <p>Estimated time until expiry</p>
+
+            <div class="metric" id="expiry">
+                --:--
+            </div>
+
+            <button id="refresh">
+                Refresh access token
+            </button>
+
+        </section>
+
+        <section class="card">
+
+            <h2>Test protected API</h2>
+
+            <label for="postId">Post ID</label>
+
+            <input id="postId"
+                   type="number"
+                   min="1"
+                   step="1"
+                   value="3">
+
+            <button id="fetchPost"
+                    class="secondary">
+                Fetch post
+            </button>
+
+        </section>
+
+    </div>
+
+    <section class="card">
+
+        <div class="row">
+            <h2>API response</h2>
+
+            <span class="badge" id="httpStatus">
+                Ready
+            </span>
+        </div>
+
+        <pre id="output" aria-live="polite">Sign in or refresh your access token to get started.</pre>
+
+    </section>
+
+    <footer>
+        Spring Boot · Spring Security · OAuth2 · JWT
+    </footer>
+
+</main>
+
+<script>
+
+    const $ = id => document.getElementById(id);
+
+    const url = new URL(window.location.href);
+
+    // Get access token from OAuth2 redirect
+    let accessToken = url.searchParams.get("token") || "";
+
+    // Remove token from the visible URL
+    if (url.searchParams.has("token")) {
+
+        url.searchParams.delete("token");
+
+        history.replaceState(
+            null,
+            "",
+            url.pathname + url.search + url.hash
+        );
+    }
+
+
+    // Access token expiry countdown
+
+    function updateStatus() {
+
+        let seconds = null;
+
+        try {
+
+            if (accessToken) {
+
+                let part = accessToken.split(".")[1]
+                    .replace(/-/g, "+")
+                    .replace(/_/g, "/");
+
+                part = part.padEnd(
+                    Math.ceil(part.length / 4) * 4,
+                    "="
+                );
+
+                const payload = JSON.parse(atob(part));
+
+                if (Number.isFinite(payload.exp)) {
+
+                    seconds = Math.max(
+                        0,
+                        Math.floor(
+                            payload.exp - Date.now() / 1000
+                        )
+                    );
+                }
+            }
+
+        } catch (_) {
+            // Backend still validates the JWT.
+        }
+
+        const expired = seconds === 0;
+
+        $("status").textContent = !accessToken
+            ? "No token"
+            : expired
+                ? "Expired"
+                : "Token received";
+
+        $("status").className = "badge" +
+            (accessToken
+                ? expired ? " expired" : " ready"
+                : "");
+
+        $("expiry").textContent = seconds === null
+            ? "--:--"
+            : Math.floor(seconds / 60)
+                .toString().padStart(2, "0")
+            + ":" +
+            (seconds % 60)
+                .toString().padStart(2, "0");
+    }
+
+    updateStatus();
+
+    setInterval(updateStatus, 1000);
+
+
+    // Display API response
+
+    function show(message, label = "Ready") {
+
+        $("output").textContent = message;
+        $("httpStatus").textContent = label;
+    }
+
+
+    async function run(action) {
+
+        $("refresh").disabled = true;
+        $("fetchPost").disabled = true;
+
+        show("Sending request...", "Loading");
+
+        try {
+
+            await action();
+
+        } catch (error) {
+
+            show(error.message, "Error");
+
+        } finally {
+
+            $("refresh").disabled = false;
+            $("fetchPost").disabled = false;
+        }
+    }
+
+
+    // Refresh access token
+
+    $("refresh").onclick = () => run(async () => {
+
+        const res = await fetch("/auth/refresh", {
+
+            method: "POST",
+
+            credentials: "same-origin",
+
+            headers: {
+                Accept: "application/json"
+            },
+
+            cache: "no-store"
+        });
+
+        if (!res.ok) {
+
+            show(
+                "Refresh failed. Sign in again or check the refresh cookie and server logs.",
+                "HTTP " + res.status
+            );
+
+            return;
+        }
+
+        const data = await res.json();
+
+        if (typeof data.accessToken !== "string"
+            || !data.accessToken) {
+
+            throw new Error(
+                "Response does not contain an accessToken."
+            );
+        }
+
+        accessToken = data.accessToken;
+
+        updateStatus();
+
+        show(
+            "New access token received. You can now test the protected API.",
+            "HTTP " + res.status
+        );
+    });
+
+
+    // Fetch protected post
+
+    $("fetchPost").onclick = () => run(async () => {
+
+        const id = Number($("postId").value);
+
+        if (!Number.isSafeInteger(id) || id < 1) {
+
+            show(
+                "Enter a valid positive post ID.",
+                "Input error"
+            );
+
+            return;
+        }
+
+        if (!accessToken) {
+
+            show(
+                "Sign in or refresh your access token first.",
+                "No token"
+            );
+
+            return;
+        }
+
+        const res = await fetch("/posts/" + id, {
+
+            headers: {
+                Authorization: "Bearer " + accessToken,
+                Accept: "application/json"
+            },
+
+            cache: "no-store"
+        });
+
+        if (!res.ok) {
+
+            show(
+                res.status === 401
+                    ? "Unauthorized. Refresh the token and also check session validation."
+                    : "Request failed. Check the backend and post ID.",
+                "HTTP " + res.status
+            );
+
+            return;
+        }
+
+        const data = await res.json();
+
+        show(
+            JSON.stringify(data, null, 2),
+            "HTTP " + res.status
+        );
+    });
+
+</script>
+
+</body>
+</html>
